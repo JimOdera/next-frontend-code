@@ -1,0 +1,364 @@
+"use client";
+
+import { EmailSVG, SmsSVG, ViberSVG, VoiceSVG, WhatsAppSVG } from "@/components/SVG";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, ChevronUp, Info, PlusCircle, CheckCircle2, Circle } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+
+// ─── Shared Types ────────────────────────────────────────────────────────────
+
+interface Channel {
+    id: string;
+    name: string;
+    icon: React.FC;
+}
+
+interface Step {
+    id: string;
+    label: string;
+    completed: boolean;
+}
+
+// ─── Business User Data ──────────────────────────────────────────────────────
+
+const BUSINESS_CHANNELS: Channel[] = [
+    { id: "sms", name: "SMS", icon: SmsSVG },
+    { id: "email", name: "Email", icon: EmailSVG },
+    { id: "viber", name: "Viber", icon: ViberSVG },
+    { id: "voice", name: "Voice", icon: VoiceSVG },
+    { id: "whatsapp", name: "WhatsApp", icon: WhatsAppSVG },
+];
+
+const BUSINESS_STEPS: Record<string, Step[]> = {
+    sms: [
+        { id: "1", label: "Send your first message", completed: true },
+        { id: "2", label: "Check message status log", completed: true },
+        { id: "3", label: "Set up for your country", completed: false },
+        { id: "4", label: "Get ready to start sending live traffic", completed: false },
+    ],
+    email: [
+        { id: "1", label: "Configure your sender domain", completed: true },
+        { id: "2", label: "Send a test email", completed: false },
+        { id: "3", label: "Set up DKIM & SPF records", completed: false },
+        { id: "4", label: "Launch your first campaign", completed: false },
+    ],
+    viber: [
+        { id: "1", label: "Connect your Viber account", completed: false },
+        { id: "2", label: "Send your first Viber message", completed: false },
+        { id: "3", label: "Set up rich media templates", completed: false },
+        { id: "4", label: "Go live with Viber traffic", completed: false },
+    ],
+    voice: [
+        { id: "1", label: "Configure your voice number", completed: false },
+        { id: "2", label: "Make a test call", completed: false },
+        { id: "3", label: "Set up IVR flow", completed: false },
+        { id: "4", label: "Start live voice campaigns", completed: false },
+    ],
+    whatsapp: [
+        { id: "1", label: "Connect your WhatsApp Business account", completed: false },
+        { id: "2", label: "Send a template message", completed: false },
+        { id: "3", label: "Get template approved", completed: false },
+        { id: "4", label: "Launch WhatsApp campaigns", completed: false },
+    ],
+};
+
+// ─── Developer Data ──────────────────────────────────────────────────────────
+
+const DEV_CHANNELS: Channel[] = [
+    { id: "sms", name: "SMS", icon: SmsSVG },
+    { id: "email", name: "Email", icon: EmailSVG },
+    { id: "viber", name: "Viber", icon: ViberSVG },
+    { id: "voice", name: "Voice", icon: VoiceSVG },
+    { id: "whatsapp", name: "WhatsApp", icon: WhatsAppSVG },
+];
+
+const DEV_STEPS: Record<string, Step[]> = {
+    sms: [
+        { id: "1", label: "Get your API key", completed: true },
+        { id: "2", label: "Send SMS via API", completed: true },
+        { id: "3", label: "Handle delivery reports via webhook", completed: false },
+        { id: "4", label: "Go live with production credentials", completed: false },
+    ],
+    email: [
+        { id: "1", label: "Authenticate with the Email API", completed: true },
+        { id: "2", label: "Send your first transactional email", completed: false },
+        { id: "3", label: "Configure domain & DKIM via API", completed: false },
+        { id: "4", label: "Monitor sends with delivery webhooks", completed: false },
+    ],
+    viber: [
+        { id: "1", label: "Obtain Viber API credentials", completed: false },
+        { id: "2", label: "Send a Viber message via API", completed: false },
+        { id: "3", label: "Integrate rich media payloads", completed: false },
+        { id: "4", label: "Handle inbound messages", completed: false },
+    ],
+    voice: [
+        { id: "1", label: "Set up Voice API access", completed: false },
+        { id: "2", label: "Initiate an outbound call via API", completed: false },
+        { id: "3", label: "Build an IVR with VXML", completed: false },
+        { id: "4", label: "Stream call events via webhook", completed: false },
+    ],
+    whatsapp: [
+        { id: "1", label: "Register WhatsApp Business via API", completed: false },
+        { id: "2", label: "Send a template message via API", completed: false },
+        { id: "3", label: "Handle inbound WhatsApp messages", completed: false },
+        { id: "4", label: "Go live with WhatsApp traffic", completed: false },
+    ],
+};
+
+// ─── Shared Sub-components ───────────────────────────────────────────────────
+
+function StepItem({ step, channelName }: { step: Step; channelName: string }) {
+    const [expanded, setExpanded] = useState(false);
+    return (
+        <div className="border border-gray-200 rounded-lg overflow-hidden">
+            <button
+                onClick={() => setExpanded((p) => !p)}
+                className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-gray-50 transition"
+            >
+                <div className="flex items-center gap-3">
+                    {step.completed ? (
+                        <CheckCircle2 size={20} className="text-green-500 shrink-0" />
+                    ) : (
+                        <Circle size={20} className="text-gray-400 shrink-0" />
+                    )}
+                    <span className="text-sm font-medium text-gray-700">{step.label}</span>
+                </div>
+                {expanded
+                    ? <ChevronUp size={16} className="text-gray-400 shrink-0" />
+                    : <ChevronDown size={16} className="text-gray-400 shrink-0" />
+                }
+            </button>
+            <AnimatePresence>
+                {expanded && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                    >
+                        <div className="px-12 pb-4 text-sm text-gray-500">
+                            Complete this step to continue your {channelName} journey.{" "}
+                            <a href="#" className="text-blue-600 underline hover:text-blue-700">Learn more</a>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}
+
+function ChannelTabs({
+    channels,
+    activeTab,
+    onTabChange,
+}: {
+    channels: Channel[];
+    activeTab: string;
+    onTabChange: (id: string) => void;
+}) {
+    return (
+        <div className="flex items-center gap-2 flex-wrap">
+            {channels.map((channel) => {
+                const Icon = channel.icon;
+                const isActive = activeTab === channel.id;
+                return (
+                    <button
+                        key={channel.id}
+                        onClick={() => onTabChange(channel.id)}
+                        className={`flex items-center gap-2 border rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-all
+                            ${isActive
+                                ? "border-orange-400 bg-white text-orange-600 shadow-sm"
+                                : "border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:bg-gray-50"
+                            }`}
+                    >
+                        <Icon />
+                        <span>{channel.name}</span>
+                    </button>
+                );
+            })}
+            <button className="flex items-center gap-2 border border-dashed border-gray-300 bg-white rounded-lg px-4 py-2 text-sm text-gray-500 hover:border-gray-400 hover:bg-gray-50 transition whitespace-nowrap">
+                <PlusCircle size={16} className="text-gray-400" />
+                <span>Add channel</span>
+            </button>
+        </div>
+    );
+}
+
+function TabContent({
+    activeTab,
+    steps,
+    channelName,
+}: {
+    activeTab: string;
+    steps: Step[];
+    channelName: string;
+}) {
+    const completedCount = steps.filter((s) => s.completed).length;
+    const totalCount = steps.length;
+
+    return (
+        <AnimatePresence mode="wait">
+            <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
+            >
+                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                    <h2 className="text-base font-semibold text-gray-800">
+                        Continue your journey with {channelName}
+                    </h2>
+                    <span className="text-sm text-blue-600 font-medium">
+                        {completedCount}/{totalCount} Completed
+                    </span>
+                </div>
+
+                <div className="mx-6 mt-5 flex gap-3 bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
+                    <Info size={16} className="text-blue-500 mt-0.5 shrink-0" />
+                    <div className="text-sm text-blue-800 leading-relaxed">
+                        Free trial has ended. Upgrade now to continue using Infobip products and services by adding funds to your account. You'll get to keep all the remaining free messages to use for your campaigns.{" "}
+                        <a href="#" className="font-semibold underline hover:text-blue-700">
+                            Upgrade now
+                        </a>
+                    </div>
+                </div>
+
+                <div className="px-6 py-5 space-y-2">
+                    {steps.map((step) => (
+                        <StepItem key={step.id} step={step} channelName={channelName} />
+                    ))}
+                </div>
+            </motion.div>
+        </AnimatePresence>
+    );
+}
+
+// ─── Business User View ──────────────────────────────────────────────────────
+
+function BusinessUserGuide() {
+    const [activeTab, setActiveTab] = useState("sms");
+    const steps = BUSINESS_STEPS[activeTab] ?? [];
+    const channelName = BUSINESS_CHANNELS.find((c) => c.id === activeTab)?.name ?? "";
+
+    return (
+        <>
+            <ChannelTabs
+                channels={BUSINESS_CHANNELS}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+            />
+            <TabContent activeTab={activeTab} steps={steps} channelName={channelName} />
+        </>
+    );
+}
+
+// ─── Developer View ──────────────────────────────────────────────────────────
+
+function DeveloperGuide() {
+    const [activeTab, setActiveTab] = useState("sms");
+    const steps = DEV_STEPS[activeTab] ?? [];
+    const channelName = DEV_CHANNELS.find((c) => c.id === activeTab)?.name ?? "";
+
+    return (
+        <>
+            <ChannelTabs
+                channels={DEV_CHANNELS}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+            />
+            <TabContent activeTab={activeTab} steps={steps} channelName={channelName} />
+        </>
+    );
+}
+
+// ─── User Type Dropdown ──────────────────────────────────────────────────────
+
+const USER_TYPES = ["Business user", "Developer"] as const;
+type UserType = (typeof USER_TYPES)[number];
+
+function UserTypeDropdown({ value, onChange }: { value: UserType; onChange: (v: UserType) => void }) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handler = (e: MouseEvent) => {
+            if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+        };
+        document.addEventListener("mousedown", handler);
+        return () => document.removeEventListener("mousedown", handler);
+    }, []);
+
+    return (
+        <div className="relative" ref={ref}>
+            <button
+                onClick={() => setOpen((p) => !p)}
+                className="flex items-center gap-2 border border-gray-300 bg-white rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition shadow-sm"
+            >
+                {value}
+                <ChevronDown
+                    size={15}
+                    className={`text-gray-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                />
+            </button>
+
+            <AnimatePresence>
+                {open && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -4, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute left-0 top-full mt-1.5 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-50 overflow-hidden"
+                    >
+                        {USER_TYPES.map((type) => (
+                            <button
+                                key={type}
+                                onClick={() => { onChange(type); setOpen(false); }}
+                                className={`w-full text-left px-4 py-2.5 text-sm transition-colors
+                                    ${value === type
+                                        ? "bg-blue-50 text-blue-700 font-medium"
+                                        : "text-gray-700 hover:bg-gray-50"
+                                    }`}
+                            >
+                                {type}
+                            </button>
+                        ))}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
+export default function Guide() {
+    const [userType, setUserType] = useState<UserType>("Business user");
+
+    return (
+        <main className="min-h-screen bg-[#f0f2f5] flex items-start justify-center pt-10 px-4">
+            <div className="w-full max-w-[65vw] space-y-4">
+                <div className="flex items-center gap-3">
+                    <h1 className="text-xl font-semibold text-gray-800">Getting started as a</h1>
+                    <UserTypeDropdown value={userType} onChange={setUserType} />
+                </div>
+
+                <AnimatePresence mode="wait">
+                    <motion.div
+                        key={userType}
+                        initial={{ opacity: 0, x: userType === "Developer" ? 20 : -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: userType === "Developer" ? -20 : 20 }}
+                        transition={{ duration: 0.2 }}
+                        className="space-y-4"
+                    >
+                        {userType === "Business user" ? <BusinessUserGuide /> : <DeveloperGuide />}
+                    </motion.div>
+                </AnimatePresence>
+            </div>
+        </main>
+    );
+}
