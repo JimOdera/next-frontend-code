@@ -25,11 +25,11 @@ const UserGroups = () => {
     const managerCount = users.filter(u => u.role === 'Manager').length
     const userCount = users.filter(u => u.role === 'User').length
 
-    const userGroups = [
+    const [userGroups, setUserGroups] = useState([
         { id: 1, groupName: 'Admin', description: 'System administrators with full access', membersCount: adminCount, createdDate: '2024-01-15', createdBy: 'system' },
         { id: 2, groupName: 'Manager', description: 'Team managers with elevated permissions', membersCount: managerCount, createdDate: '2024-01-15', createdBy: 'system' },
         { id: 3, groupName: 'User', description: 'Standard users with basic access', membersCount: userCount, createdDate: '2024-01-15', createdBy: 'system' },
-    ]
+    ])
 
     const [search, setSearch] = useState('')
 
@@ -44,8 +44,21 @@ const UserGroups = () => {
         'User': 'bg-gray-100 text-gray-700',
     }
 
+    const handleEdit = (updatedRow: Record<string, any>, index: number) => {
+        setUserGroups(prev => {
+            const next = [...prev]
+            next[index] = { ...next[index], ...updatedRow }
+            // Optional: update membersCount if role changes (not implemented here)
+            return next
+        })
+    }
+
+    const handleDelete = (_row: Record<string, any>, index: number) => {
+        setUserGroups(prev => prev.filter((_, i) => i !== index))
+    }
+
     const columns = [
-        { label: '#ID', key: 'id' },
+        { label: '#ID', key: 'id', noEdit: true },
         {
             label: 'Group Name',
             key: 'groupName',
@@ -61,25 +74,13 @@ const UserGroups = () => {
             label: 'Members Count',
             key: 'membersCount',
             centered: true,
+            noEdit: true,           // ← usually not editable directly
             render: (value: number) => (
                 <span className="font-semibold text-slate-900">{value}</span>
             )
         },
-        { label: 'Created Date', key: 'createdDate' },
-        { label: 'Created By', key: 'createdBy' },
-        {
-            label: 'Actions', key: 'actions', centered: true,
-            render: () => (
-                <span className="flex items-center justify-center gap-3">
-                    <button className="text-gray-400 hover:text-slate-700 transition-colors">
-                        <Pencil size={15} />
-                    </button>
-                    <button className="text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 size={15} />
-                    </button>
-                </span>
-            )
-        },
+        { label: 'Created Date', key: 'createdDate', noEdit: true },
+        { label: 'Created By', key: 'createdBy', noEdit: true },
     ]
 
     return (
@@ -157,7 +158,10 @@ const UserGroups = () => {
             <DataTable
                 columns={columns}
                 data={filteredGroups}
-                gridTemplateColumns="0.4fr 1fr 1.8fr 0.8fr 0.9fr 0.9fr 0.5fr"
+                gridTemplateColumns="0.4fr 1fr 1.8fr 0.8fr 0.9fr 0.9fr"
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                deleteLabel={(row) => row.groupName}
                 showPagination={false}
             />
 

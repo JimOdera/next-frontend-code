@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react'
-import { Search, Pencil, Trash2 } from 'lucide-react'
+import { Search } from 'lucide-react'
 import DataTable from '@/components/DataTable'
 import Link from 'next/link'
 
 const CustomerGroups = () => {
-    const customerGroups = [
+    const [customerGroups, setCustomerGroups] = useState([
         { groupName: 'VIP Customers', contacts: 12400, lastUpdated: '2026-02-15 10:30' },
         { groupName: 'Inactive Users', contacts: 8750, lastUpdated: '2026-02-14 14:22' },
         { groupName: 'New Signups', contacts: 3200, lastUpdated: '2026-02-18 09:15' },
@@ -17,7 +17,7 @@ const CustomerGroups = () => {
         { groupName: 'Frequent Buyers', contacts: 7800, lastUpdated: '2026-02-17 13:10' },
         { groupName: 'Dormant Accounts', contacts: 15200, lastUpdated: '2026-02-13 15:40' },
         { groupName: 'Mobile App Users', contacts: 18900, lastUpdated: '2026-02-18 12:00' },
-    ]
+    ])
 
     const [search, setSearch] = useState('')
 
@@ -25,8 +25,18 @@ const CustomerGroups = () => {
         group.groupName.toLowerCase().includes(search.toLowerCase())
     )
 
-    const formatNumber = (num: number) => {
-        return new Intl.NumberFormat('en-US').format(num)
+    const formatNumber = (num: number) => new Intl.NumberFormat('en-US').format(num)
+
+    const handleEdit = (updatedRow: Record<string, any>, index: number) => {
+        setCustomerGroups((prev) => {
+            const next = [...prev]
+            next[index] = { ...next[index], ...updatedRow }
+            return next
+        })
+    }
+
+    const handleDelete = (_row: Record<string, any>, index: number) => {
+        setCustomerGroups((prev) => prev.filter((_, i) => i !== index))
     }
 
     const columns = [
@@ -39,19 +49,6 @@ const CustomerGroups = () => {
             )
         },
         { label: 'Last Updated', key: 'lastUpdated' },
-        {
-            label: 'Actions', key: 'actions', centered: true,
-            render: () => (
-                <span className="flex items-center justify-center gap-3">
-                    <button className="text-gray-400 hover:text-slate-700 transition-colors">
-                        <Pencil size={15} />
-                    </button>
-                    <button className="text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 size={15} />
-                    </button>
-                </span>
-            )
-        },
     ]
 
     return (
@@ -97,7 +94,10 @@ const CustomerGroups = () => {
             <DataTable
                 columns={columns}
                 data={filteredGroups}
-                gridTemplateColumns="1.5fr 0.8fr 1fr 0.5fr"
+                gridTemplateColumns="1.5fr 0.8fr 1fr"
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                deleteLabel={(row) => row.groupName}
             />
 
         </main>

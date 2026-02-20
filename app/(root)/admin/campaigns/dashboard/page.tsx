@@ -1,8 +1,8 @@
 'use client';
 
 import { FeedbackSVG } from '@/components/SVG';
-import { Send, Smile, Webhook, Pencil, Trash2, CheckCircle, Clock, XCircle } from 'lucide-react';
-import React from 'react'
+import { Send, Smile, Webhook, CheckCircle, Clock, XCircle } from 'lucide-react';
+import React, { useState } from 'react'
 import DataTable from '@/components/DataTable';
 import Dashboard from '@/components/charts/DashboardChart';
 
@@ -37,12 +37,12 @@ const DashboardPage = () => {
         Denied: 'bg-red-100 text-red-600',
     }
 
-    const campaigns = [
+    const [campaigns, setCampaigns] = useState([
         { name: 'Summer Sale Blast', status: 'Active', groupName: 'VIP Customers', groupSize: 12400, deliveryRate: '94%', scheduledStart: '2026-02-10 09:00' },
         { name: 'Re-engagement Push', status: 'Scheduled', groupName: 'Inactive Users', groupSize: 8750, deliveryRate: '—', scheduledStart: '2026-02-20 14:00' },
         { name: 'Product Launch', status: 'Completed', groupName: 'All Subscribers', groupSize: 50000, deliveryRate: '88%', scheduledStart: '2026-01-15 08:00' },
         { name: 'Flash Promo', status: 'Active', groupName: 'New Signups', groupSize: 3200, deliveryRate: '91%', scheduledStart: '2026-02-17 10:00' },
-    ]
+    ])
 
     const apiRequests = [
         { requestId: 'REQ-00421', requestedBy: 'james@company.com', timestamp: '2026-02-17 08:32', status: 'Approved', apiKey: '****412b' },
@@ -50,6 +50,18 @@ const DashboardPage = () => {
         { requestId: 'REQ-00423', requestedBy: 'mike@company.com', timestamp: '2026-02-17 10:44', status: 'Denied', apiKey: '****35cd' },
         { requestId: 'REQ-00424', requestedBy: 'anna@company.com', timestamp: '2026-02-17 11:02', status: 'Approved', apiKey: '****7a1f' },
     ]
+
+    const handleCampaignEdit = (updatedRow: Record<string, any>, index: number) => {
+        setCampaigns((prev) => {
+            const next = [...prev]
+            next[index] = { ...next[index], ...updatedRow }
+            return next
+        })
+    }
+
+    const handleCampaignDelete = (_row: Record<string, any>, index: number) => {
+        setCampaigns((prev) => prev.filter((_, i) => i !== index))
+    }
 
     const campaignColumns = [
         { label: 'Name', key: 'name' },
@@ -66,21 +78,9 @@ const DashboardPage = () => {
         { label: 'Customer Group Size', key: 'groupSize', render: (value: number) => formatNumber(value) },
         { label: 'Delivery Rate', key: 'deliveryRate', centered: true },
         { label: 'Scheduled Start', key: 'scheduledStart' },
-        {
-            label: 'Actions', key: 'actions', centered: true,
-            render: (_: any) => (
-                <span className="flex items-center justify-center gap-3">
-                    <button className="text-gray-400 hover:text-slate-700 transition-colors">
-                        <Pencil size={15} />
-                    </button>
-                    <button className="text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 size={15} />
-                    </button>
-                </span>
-            )
-        },
     ]
 
+    // API requests table — no edit or delete, read-only
     const apiRequestColumns = [
         { label: 'Request ID', key: 'requestId' },
         { label: 'Requested By', key: 'requestedBy' },
@@ -131,7 +131,7 @@ const DashboardPage = () => {
             {/* Chart */}
             <Dashboard />
 
-            {/* Current Running Campaigns */}
+            {/* Current Running Campaigns — edit + delete enabled */}
             <div className='space-y-3 md:space-y-4 bg-white p-4 md:p-6 rounded-lg border border-gray-200'>
                 <div className='flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between'>
                     <div>
@@ -142,12 +142,15 @@ const DashboardPage = () => {
                 <DataTable
                     columns={campaignColumns}
                     data={campaigns}
-                    gridTemplateColumns="1.2fr 0.8fr 1fr 0.8fr 0.7fr 1fr 0.5fr"
+                    gridTemplateColumns="1.2fr 0.8fr 1fr 0.8fr 0.7fr 1fr"
                     showPagination={false}
+                    onEdit={handleCampaignEdit}
+                    onDelete={handleCampaignDelete}
+                    deleteLabel={(row) => row.name}
                 />
             </div>
 
-            {/* Recent API Requests */}
+            {/* Recent API Requests — read-only, no actions */}
             <div className='space-y-3 md:space-y-4 bg-white p-4 md:p-6 rounded-lg border border-gray-200'>
                 <div>
                     <h2 className='text-base md:text-xl font-semibold'>Recent API Requests</h2>

@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react'
-import { Search, Trash2 } from 'lucide-react'
+import { Search } from 'lucide-react'
 import DataTable from '@/components/DataTable'
 import Link from 'next/link'
 
 const DoNotDisturb = () => {
-    const blacklistedMembers = [
+    const [blacklistedMembers, setBlacklistedMembers] = useState([
         { groupName: 'VIP Customers', number: '+254 722 123456', comment: 'Customer requested no marketing', dateTime: '2026-02-15 10:30' },
         { groupName: 'New Signups', number: '+254 733 234567', comment: 'Opted out via email', dateTime: '2026-02-14 14:22' },
         { groupName: 'Premium Members', number: '+254 711 345678', comment: 'GDPR request', dateTime: '2026-02-18 09:15' },
@@ -17,7 +17,7 @@ const DoNotDisturb = () => {
         { groupName: 'Mobile App Users', number: '+254 700 890123', comment: 'Invalid number reported', dateTime: '2026-02-17 13:10' },
         { groupName: 'Enterprise Clients', number: '+254 722 901234', comment: 'Corporate policy - no SMS', dateTime: '2026-02-13 15:40' },
         { groupName: 'Inactive Users', number: '+254 733 012345', comment: 'Requested removal from all lists', dateTime: '2026-02-18 12:00' },
-    ]
+    ])
 
     const [search, setSearch] = useState('')
 
@@ -27,21 +27,15 @@ const DoNotDisturb = () => {
         member.comment.toLowerCase().includes(search.toLowerCase())
     )
 
+    const handleDelete = (_row: Record<string, any>, index: number) => {
+        setBlacklistedMembers((prev) => prev.filter((_, i) => i !== index))
+    }
+
     const columns = [
         { label: 'Group Name', key: 'groupName' },
         { label: 'Number', key: 'number' },
         { label: 'Comment', key: 'comment' },
         { label: 'Date & Time', key: 'dateTime' },
-        {
-            label: 'Actions', key: 'actions', centered: true,
-            render: () => (
-                <span className="flex items-center justify-center gap-3">
-                    <button className="text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 size={15} />
-                    </button>
-                </span>
-            )
-        },
     ]
 
     return (
@@ -76,11 +70,13 @@ const DoNotDisturb = () => {
                 </p>
             </div>
 
-            {/* Table */}
+            {/* Table — delete only, no edit */}
             <DataTable
                 columns={columns}
                 data={filteredMembers}
-                gridTemplateColumns="1fr 1fr 1.5fr 1fr 0.5fr"
+                gridTemplateColumns="1fr 1fr 1.5fr 1fr"
+                onDelete={handleDelete}
+                deleteLabel={(row) => row.number}
             />
 
         </main>

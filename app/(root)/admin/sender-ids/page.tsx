@@ -6,7 +6,7 @@ import DataTable from '@/components/DataTable'
 import Link from 'next/link'
 
 const SenderIds = () => {
-    const senderIds = [
+    const [senderIds, setSenderIds] = useState([
         { senderId: 'SID641912', company: 'Safaricom PLC', status: 'Active', createdDate: '2024-01-15', createdBy: 'admin@infobip.com' },
         { senderId: 'SID752348', company: 'Equity Bank Limited', status: 'Active', createdDate: '2024-02-20', createdBy: 'john@infobip.com' },
         { senderId: 'SID893421', company: 'Kenya Commercial Bank', status: 'Deactivated', createdDate: '2024-03-10', createdBy: 'admin@infobip.com' },
@@ -17,7 +17,7 @@ const SenderIds = () => {
         { senderId: 'SID987321', company: 'Jumia Kenya', status: 'Active', createdDate: '2024-08-30', createdBy: 'admin@infobip.com' },
         { senderId: 'SID654987', company: 'East African Breweries', status: 'Deactivated', createdDate: '2024-09-14', createdBy: 'john@infobip.com' },
         { senderId: 'SID147258', company: 'Britam Holdings', status: 'Active', createdDate: '2024-10-01', createdBy: 'sarah@infobip.com' },
-    ]
+    ])
 
     const [search, setSearch] = useState('')
 
@@ -33,32 +33,32 @@ const SenderIds = () => {
         'Pending Approval': 'bg-yellow-100 text-yellow-600',
     }
 
+    const handleEdit = (updatedRow: Record<string, any>, index: number) => {
+        setSenderIds(prev => {
+            const next = [...prev]
+            next[index] = { ...next[index], ...updatedRow }
+            return next
+        })
+    }
+
+    const handleDelete = (_row: Record<string, any>, index: number) => {
+        setSenderIds(prev => prev.filter((_, i) => i !== index))
+    }
+
     const columns = [
-        { label: 'Sender ID', key: 'senderId' },
-        { label: 'Company', key: 'company' },
+        { label: 'Sender ID', key: 'senderId', noEdit: true },
+        { label: 'Company', key: 'company', noEdit: true },
         {
-            label: 'Status', key: 'status',
+            label: 'Status',
+            key: 'status',
             render: (value: string) => (
                 <span className={`px-2 py-1 text-xs font-semibold rounded-md ${statusStyles[value]}`}>
                     {value}
                 </span>
             )
         },
-        { label: 'Created Date', key: 'createdDate' },
-        { label: 'Created By', key: 'createdBy' },
-        {
-            label: 'Actions', key: 'actions', centered: true,
-            render: () => (
-                <span className="flex items-center justify-center gap-3">
-                    <button className="text-gray-400 hover:text-slate-700 transition-colors">
-                        <Pencil size={15} />
-                    </button>
-                    <button className="text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 size={15} />
-                    </button>
-                </span>
-            )
-        },
+        { label: 'Created Date', key: 'createdDate', noEdit: true },
+        { label: 'Created By', key: 'createdBy', noEdit: true },
     ]
 
     return (
@@ -97,7 +97,10 @@ const SenderIds = () => {
             <DataTable
                 columns={columns}
                 data={filteredSenderIds}
-                gridTemplateColumns="0.8fr 1.2fr 0.9fr 0.8fr 1fr 0.5fr"
+                gridTemplateColumns="0.8fr 1.2fr 0.9fr 0.8fr 1fr"
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                deleteLabel={(row) => row.senderId}
             />
 
         </main>

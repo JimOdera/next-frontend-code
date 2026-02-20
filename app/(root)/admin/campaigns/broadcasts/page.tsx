@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react'
-import { Search, Pencil, Trash2, Eye } from 'lucide-react'
+import { Search } from 'lucide-react'
 import DataTable from '@/components/DataTable'
 import Link from 'next/link'
 
 const Broadcasts = () => {
-    const broadcasts = [
+    const [broadcasts, setBroadcasts] = useState([
         { campaignName: 'Summer Sale Promo', customerGroup: 'VIP Customers', size: 12400, senderId: 'SID641912', message: 'Enjoy 50% off on all items...', dateTime: '2026-02-20 10:00' },
         { campaignName: 'New Product Launch', customerGroup: 'Newsletter Subscribers', size: 45000, senderId: 'SID752348', message: 'Introducing our latest product...', dateTime: '2026-02-19 14:30' },
         { campaignName: 'Flash Sale Alert', customerGroup: 'Frequent Buyers', size: 7800, senderId: 'SID641912', message: 'Limited time offer! Get 30% off...', dateTime: '2026-02-18 09:00' },
@@ -15,18 +15,28 @@ const Broadcasts = () => {
         { campaignName: 'Premium Upgrade', customerGroup: 'Trial Users', size: 2100, senderId: 'SID456789', message: 'Upgrade to premium and unlock...', dateTime: '2026-02-15 11:30' },
         { campaignName: 'Event Reminder', customerGroup: 'Premium Members', size: 5600, senderId: 'SID789123', message: 'Reminder: Event tomorrow at...', dateTime: '2026-02-14 15:00' },
         { campaignName: 'Year End Deals', customerGroup: 'VIP Customers', size: 12400, senderId: 'SID641912', message: 'Exclusive year-end offers...', dateTime: '2026-02-13 10:00' },
-    ]
+    ])
 
     const [search, setSearch] = useState('')
 
-    const filteredBroadcasts = broadcasts.filter((broadcast) =>
-        broadcast.campaignName.toLowerCase().includes(search.toLowerCase()) ||
-        broadcast.customerGroup.toLowerCase().includes(search.toLowerCase()) ||
-        broadcast.senderId.toLowerCase().includes(search.toLowerCase())
+    const filteredBroadcasts = broadcasts.filter((b) =>
+        b.campaignName.toLowerCase().includes(search.toLowerCase()) ||
+        b.customerGroup.toLowerCase().includes(search.toLowerCase()) ||
+        b.senderId.toLowerCase().includes(search.toLowerCase())
     )
 
-    const formatNumber = (num: number) => {
-        return new Intl.NumberFormat('en-US').format(num)
+    const formatNumber = (num: number) => new Intl.NumberFormat('en-US').format(num)
+
+    const handleEdit = (updatedRow: Record<string, any>, index: number) => {
+        setBroadcasts((prev) => {
+            const next = [...prev]
+            next[index] = { ...next[index], ...updatedRow }
+            return next
+        })
+    }
+
+    const handleDelete = (_row: Record<string, any>, index: number) => {
+        setBroadcasts((prev) => prev.filter((_, i) => i !== index))
     }
 
     const columns = [
@@ -35,6 +45,7 @@ const Broadcasts = () => {
         {
             label: 'Size',
             key: 'size',
+            // mark noEdit: false so it appears in the edit form — or true to hide it
             render: (value: number) => (
                 <span className="font-semibold text-slate-900">{formatNumber(value)}</span>
             )
@@ -48,22 +59,6 @@ const Broadcasts = () => {
             )
         },
         { label: 'Date & Time', key: 'dateTime' },
-        {
-            label: 'Actions', key: 'actions', centered: true,
-            render: () => (
-                <span className="flex items-center justify-center gap-3">
-                    <button className="text-gray-400 hover:text-slate-700 transition-colors">
-                        <Eye size={15} />
-                    </button>
-                    <button className="text-gray-400 hover:text-slate-700 transition-colors">
-                        <Pencil size={15} />
-                    </button>
-                    <button className="text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 size={15} />
-                    </button>
-                </span>
-            )
-        },
     ]
 
     return (
@@ -102,7 +97,10 @@ const Broadcasts = () => {
             <DataTable
                 columns={columns}
                 data={filteredBroadcasts}
-                gridTemplateColumns="1.2fr 1.2fr 0.6fr 0.8fr 1.5fr 1fr 0.6fr"
+                gridTemplateColumns="1.2fr 1.2fr 0.6fr 0.8fr 1.5fr 1fr"
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                deleteLabel={(row) => row.campaignName}
             />
 
         </main>

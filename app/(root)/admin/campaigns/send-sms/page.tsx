@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react'
-import { Search, Trash2 } from 'lucide-react'
+import { Search } from 'lucide-react'
 import DataTable from '@/components/DataTable'
 import Link from 'next/link'
 
 const SendSMS = () => {
-    const smsRecords = [
+    const [smsRecords, setSmsRecords] = useState([
         { contact: '+254 722 123456', senderId: 'SID641912', message: 'Your verification code is 123456', dateTime: '2026-02-18 14:30', sentBy: 'admin@infobip.com', deliveryStatus: 'Delivered' },
         { contact: '+254 733 234567', senderId: 'SID752348', message: 'Your order has been confirmed', dateTime: '2026-02-18 14:25', sentBy: 'john@infobip.com', deliveryStatus: 'Delivered' },
         { contact: '+254 711 345678', senderId: 'SID893421', message: 'Payment received successfully', dateTime: '2026-02-18 14:20', sentBy: 'sarah@infobip.com', deliveryStatus: 'Failed' },
@@ -15,7 +15,7 @@ const SendSMS = () => {
         { contact: '+254 733 678901', senderId: 'SID789123', message: 'Your package will arrive today', dateTime: '2026-02-18 14:05', sentBy: 'sarah@infobip.com', deliveryStatus: 'Delivered' },
         { contact: '+254 711 789012', senderId: 'SID321654', message: 'Password reset link sent to email', dateTime: '2026-02-18 14:00', sentBy: 'admin@infobip.com', deliveryStatus: 'Delivered' },
         { contact: '+254 700 890123', senderId: 'SID987321', message: 'Your subscription expires in 3 days', dateTime: '2026-02-18 13:55', sentBy: 'john@infobip.com', deliveryStatus: 'Failed' },
-    ]
+    ])
 
     const [search, setSearch] = useState('')
 
@@ -30,6 +30,18 @@ const SendSMS = () => {
         'Delivered': 'bg-emerald-100 text-emerald-700',
         'Pending': 'bg-yellow-100 text-yellow-600',
         'Failed': 'bg-red-100 text-red-600',
+    }
+
+    const handleEdit = (updatedRow: Record<string, any>, index: number) => {
+        setSmsRecords((prev) => {
+            const next = [...prev]
+            next[index] = { ...next[index], ...updatedRow }
+            return next
+        })
+    }
+
+    const handleDelete = (_row: Record<string, any>, index: number) => {
+        setSmsRecords((prev) => prev.filter((_, i) => i !== index))
     }
 
     const columns = [
@@ -50,16 +62,6 @@ const SendSMS = () => {
             render: (value: string) => (
                 <span className={`px-2 py-1 text-xs font-semibold rounded-md ${statusStyles[value]}`}>
                     {value}
-                </span>
-            )
-        },
-        {
-            label: 'Actions', key: 'actions', centered: true,
-            render: () => (
-                <span className="flex items-center justify-center gap-3">
-                    <button className="text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 size={15} />
-                    </button>
                 </span>
             )
         },
@@ -97,11 +99,14 @@ const SendSMS = () => {
                 </p>
             </div>
 
-            {/* Table */}
+            {/* Table — delete only, no edit */}
             <DataTable
                 columns={columns}
                 data={filteredSMS}
-                gridTemplateColumns="0.9fr 0.7fr 1.5fr 1fr 1fr 0.8fr 0.4fr"
+                gridTemplateColumns="0.9fr 0.7fr 1.5fr 1fr 1fr 0.8fr"
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                deleteLabel={(row) => row.contact}
             />
 
         </main>

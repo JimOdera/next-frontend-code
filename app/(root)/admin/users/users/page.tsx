@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react'
-import { Search, Pencil, Trash2 } from 'lucide-react'
+import { Search } from 'lucide-react'
 import DataTable from '@/components/DataTable'
 import Link from 'next/link'
 
 const Users = () => {
-    const users = [
+    const [users, setUsers] = useState([
         { id: 1, name: 'John Kamau', email: 'john.kamau@infobip.com', company: 'Safaricom PLC', allowedSenderIds: 'SID641912, SID752348', role: 'Admin' },
         { id: 2, name: 'Sarah Wanjiku', email: 'sarah.w@infobip.com', company: 'Equity Bank Limited', allowedSenderIds: 'SID752348', role: 'User' },
         { id: 3, name: 'Peter Omondi', email: 'peter.o@infobip.com', company: 'Kenya Commercial Bank', allowedSenderIds: 'SID893421, SID124567', role: 'User' },
@@ -17,7 +17,7 @@ const Users = () => {
         { id: 8, name: 'Ruth Nyambura', email: 'ruth.n@infobip.com', company: 'Jumia Kenya', allowedSenderIds: 'SID987321', role: 'User' },
         { id: 9, name: 'Michael Odhiambo', email: 'michael.o@infobip.com', company: 'East African Breweries', allowedSenderIds: 'SID654987, SID147258', role: 'Admin' },
         { id: 10, name: 'Anne Wambui', email: 'anne.w@infobip.com', company: 'Britam Holdings', allowedSenderIds: 'SID147258', role: 'User' },
-    ]
+    ])
 
     const [search, setSearch] = useState('')
 
@@ -34,8 +34,20 @@ const Users = () => {
         'User': 'bg-gray-100 text-gray-700',
     }
 
+    const handleEdit = (updatedRow: Record<string, any>, index: number) => {
+        setUsers((prev) => {
+            const next = [...prev]
+            next[index] = { ...next[index], ...updatedRow }
+            return next
+        })
+    }
+
+    const handleDelete = (_row: Record<string, any>, index: number) => {
+        setUsers((prev) => prev.filter((_, i) => i !== index))
+    }
+
     const columns = [
-        { label: '#ID', key: 'id' },
+        { label: '#ID', key: 'id', noEdit: true },
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email' },
         { label: 'Company', key: 'company' },
@@ -45,19 +57,6 @@ const Users = () => {
             render: (value: string) => (
                 <span className={`px-2 py-1 text-xs font-semibold rounded-md ${roleStyles[value]}`}>
                     {value}
-                </span>
-            )
-        },
-        {
-            label: 'Actions', key: 'actions', centered: true,
-            render: () => (
-                <span className="flex items-center justify-center gap-3">
-                    <button className="text-gray-400 hover:text-slate-700 transition-colors">
-                        <Pencil size={15} />
-                    </button>
-                    <button className="text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 size={15} />
-                    </button>
                 </span>
             )
         },
@@ -99,7 +98,10 @@ const Users = () => {
             <DataTable
                 columns={columns}
                 data={filteredUsers}
-                gridTemplateColumns="0.4fr 1fr 1.2fr 1fr 1fr 0.6fr 0.5fr"
+                gridTemplateColumns="0.4fr 1fr 1.2fr 1fr 1fr 0.6fr"
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                deleteLabel={(row) => row.name}
             />
 
         </main>

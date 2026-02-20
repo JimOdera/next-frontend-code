@@ -6,7 +6,7 @@ import DataTable from '@/components/DataTable'
 import Link from 'next/link'
 
 const Companies = () => {
-    const companies = [
+    const [companies, setCompanies] = useState([
         { name: 'Safaricom PLC', location: 'Nairobi, Kenya', email: 'info@safaricom.co.ke', telephone: '+254 722 000000', entityType: 'Public Limited', createdDate: '2024-01-15' },
         { name: 'Equity Bank Limited', location: 'Nairobi, Kenya', email: 'contact@equitybank.co.ke', telephone: '+254 763 063000', entityType: 'Public Limited', createdDate: '2024-02-20' },
         { name: 'Kenya Commercial Bank', location: 'Nairobi, Kenya', email: 'customercare@kcb.co.ke', telephone: '+254 711 087000', entityType: 'Public Limited', createdDate: '2024-03-10' },
@@ -22,7 +22,7 @@ const Companies = () => {
         { name: 'Tuskys Supermarket', location: 'Nakuru, Kenya', email: 'info@tuskys.com', telephone: '+254 709 962000', entityType: 'Private Limited', createdDate: '2024-11-20' },
         { name: 'Uchumi Supermarkets', location: 'Nairobi, Kenya', email: 'customercare@uchumi.co.ke', telephone: '+254 20 315 5000', entityType: 'Public Limited', createdDate: '2024-12-05' },
         { name: 'Cellulant Corporation', location: 'Nairobi, Kenya', email: 'hello@cellulant.com', telephone: '+254 709 978000', entityType: 'Private Limited', createdDate: '2025-01-12' },
-    ]
+    ])
 
     const [search, setSearch] = useState('')
 
@@ -32,26 +32,25 @@ const Companies = () => {
         company.email.toLowerCase().includes(search.toLowerCase())
     )
 
+    const handleEdit = (updatedRow: Record<string, any>, index: number) => {
+        setCompanies(prev => {
+            const next = [...prev]
+            next[index] = { ...next[index], ...updatedRow }
+            return next
+        })
+    }
+
+    const handleDelete = (_row: Record<string, any>, index: number) => {
+        setCompanies(prev => prev.filter((_, i) => i !== index))
+    }
+
     const columns = [
         { label: 'Company Name', key: 'name' },
         { label: 'Location', key: 'location' },
         { label: 'Email', key: 'email' },
         { label: 'Telephone', key: 'telephone' },
         { label: 'Entity Type', key: 'entityType' },
-        { label: 'Created Date', key: 'createdDate' },
-        {
-            label: 'Actions', key: 'actions', centered: true,
-            render: () => (
-                <span className="flex items-center justify-center gap-3">
-                    <button className="text-gray-400 hover:text-slate-700 transition-colors">
-                        <Pencil size={15} />
-                    </button>
-                    <button className="text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 size={15} />
-                    </button>
-                </span>
-            )
-        },
+        { label: 'Created Date', key: 'createdDate', noEdit: true },
     ]
 
     return (
@@ -90,7 +89,10 @@ const Companies = () => {
             <DataTable
                 columns={columns}
                 data={filteredCompanies}
-                gridTemplateColumns="1.2fr 1fr 1.2fr 1fr 0.9fr 0.8fr 0.5fr"
+                gridTemplateColumns="1.2fr 1fr 1.2fr 1fr 0.9fr 0.8fr"
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                deleteLabel={(row) => row.name}
             />
 
         </main>
