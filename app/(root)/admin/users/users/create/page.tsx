@@ -1,11 +1,29 @@
 'use client';
 
 import React, { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, RefreshCcw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import FormInput from '@/components/forms/FormInput'
 import FormDropdown from '@/components/forms/FormDropdown'
 import FormButtons from '@/components/forms/FormButtons'
+
+const generateSecurePassword = () => {
+    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    const lowercase = 'abcdefghijklmnopqrstuvwxyz'
+    const numbers = '0123456789'
+    const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?'
+    const all = uppercase + lowercase + numbers + symbols
+
+    const password = [
+        uppercase[Math.floor(Math.random() * uppercase.length)],
+        lowercase[Math.floor(Math.random() * lowercase.length)],
+        numbers[Math.floor(Math.random() * numbers.length)],
+        symbols[Math.floor(Math.random() * symbols.length)],
+        ...Array.from({ length: 16 }, () => all[Math.floor(Math.random() * all.length)])
+    ]
+
+    return password.sort(() => Math.random() - 0.5).join('')
+}
 
 const AddUser = () => {
     const router = useRouter()
@@ -63,6 +81,10 @@ const AddUser = () => {
         setFormData({ ...formData, role: value })
     }
 
+    const handleGeneratePassword = () => {
+        setFormData({ ...formData, password: generateSecurePassword() })
+    }
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
         console.log('New user:', formData)
@@ -115,16 +137,33 @@ const AddUser = () => {
 
                     {/* Row 2: Password & Company */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <FormInput
-                            label="Password"
-                            id="password"
-                            name="password"
-                            type="password"
-                            value={formData.password}
-                            onChange={handleInputChange}
-                            placeholder="Enter password"
-                            required
-                        />
+
+                        {/* Password field with generate button */}
+                        <div>
+                            <label htmlFor="password" className="block text-sm font-medium mb-2">
+                                Password <span className="text-red-500">*</span>
+                            </label>
+                            <div className="relative">
+                                <input
+                                    type="text"
+                                    id="password"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter or generate password"
+                                    required
+                                    className="w-full border border-gray-300 rounded-md px-4 py-2.5 pr-10 text-sm focus:outline-none focus:border-gray-400 transition-colors"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={handleGeneratePassword}
+                                    title="Generate secure password"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors"
+                                >
+                                    <RefreshCcw size={16} />
+                                </button>
+                            </div>
+                        </div>
 
                         <FormDropdown
                             label="Company"

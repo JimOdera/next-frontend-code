@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import FormInput from '@/components/forms/FormInput'
 import FormDropdown from '@/components/forms/FormDropdown'
 import FormTextarea from '@/components/forms/FormTextarea'
+import FormCheckbox from '@/components/forms/FormCheckbox'
 import FormButtons from '@/components/forms/FormButtons'
 
 const SendSingleSMS = () => {
@@ -28,10 +29,15 @@ const SendSingleSMS = () => {
         contact: '',
         senderId: '',
         message: '',
+        flashMessage: false,
     })
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value })
+    }
+
+    const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFormData({ ...formData, [e.target.name]: e.target.checked })
     }
 
     const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -107,6 +113,16 @@ const SendSingleSMS = () => {
                     <div className="text-sm text-gray-500">
                         {formData.message.length} / 160 characters
                     </div>
+
+                    {/* Flash Message Checkbox */}
+                    <FormCheckbox
+                        label="Send as Flash Message/SMS"
+                        id="flashMessage"
+                        name="flashMessage"
+                        checked={formData.flashMessage}
+                        onChange={handleCheckboxChange}
+                        description="Flash messages appear directly on the recipient's screen without being stored in the inbox."
+                    />
 
                     {/* Buttons */}
                     <FormButtons
